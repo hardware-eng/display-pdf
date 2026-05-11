@@ -45,6 +45,15 @@
       border-right: 1px solid #dde1e7;
       overflow-y: auto;
       flex-shrink: 0;
+      transition: width 0.25s ease, min-width 0.25s ease, opacity 0.2s ease;
+    }
+
+    .layout.pdf-focused .sidebar {
+      width: 0;
+      min-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      border-right: none;
     }
 
     .sidebar h2 {
@@ -106,6 +115,28 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
+    }
+
+    #home-btn {
+      display: none;
+      flex-shrink: 0;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #555;
+      background: none;
+      border: 1.5px solid #ccc;
+      border-radius: 6px;
+      padding: 0.35rem 0.8rem;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    #home-btn:hover {
+      background: #f0f4ff;
+      color: #1a1a2e;
+      border-color: #4a6cf7;
     }
 
     .viewer-toolbar #current-title {
@@ -205,6 +236,12 @@
   <!-- PDF Viewer -->
   <div class="viewer">
     <div class="viewer-toolbar">
+      <button id="home-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Home
+      </button>
       <span id="current-title">Select a document from the list</span>
       <a id="download-btn" href="#" download style="display:none;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -234,6 +271,8 @@
   const placeholder = document.getElementById('placeholder');
   const titleEl = document.getElementById('current-title');
   const downloadBtn = document.getElementById('download-btn');
+  const homeBtn = document.getElementById('home-btn');
+  const layout = document.querySelector('.layout');
 
   links.forEach(link => {
     link.addEventListener('click', function (e) {
@@ -254,7 +293,22 @@
       downloadBtn.href = src;
       downloadBtn.setAttribute('download', src);
       downloadBtn.style.display = 'inline-flex';
+
+      // Hide sidebar, show Home button
+      layout.classList.add('pdf-focused');
+      homeBtn.style.display = 'inline-flex';
     });
+  });
+
+  homeBtn.addEventListener('click', function () {
+    layout.classList.remove('pdf-focused');
+    homeBtn.style.display = 'none';
+    links.forEach(l => l.classList.remove('active'));
+    frame.style.display = 'none';
+    frame.src = '';
+    placeholder.style.display = 'flex';
+    titleEl.textContent = 'Select a document from the list';
+    downloadBtn.style.display = 'none';
   });
 </script>
 
