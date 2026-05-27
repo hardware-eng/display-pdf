@@ -262,6 +262,8 @@
   const homeBtn = document.getElementById('home-btn');
   const layout = document.querySelector('.layout');
   const pdfList = document.getElementById('pdf-list');
+  const isTeslaBrowser = /Tesla|QtCarBrowser/i.test(navigator.userAgent || '');
+  const PDFJS_VIEWER_URL = 'https://mozilla.github.io/pdf.js/web/viewer.html?file=';
 
   const PDF_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20 2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg>`;
 
@@ -272,17 +274,29 @@
       .replace(/\b\w/g, c => c.toUpperCase());
   }
 
+  function toAbsoluteUrl(path) {
+    return new URL(path, window.location.href).href;
+  }
+
+  function getViewerSrc(pdfPath) {
+    const absolutePdfUrl = toAbsoluteUrl(pdfPath);
+    if (isTeslaBrowser) {
+      return PDFJS_VIEWER_URL + encodeURIComponent(absolutePdfUrl);
+    }
+    return absolutePdfUrl + '#pagemode=none';
+  }
+
   function openPdf(src, title) {
     document.querySelectorAll('#pdf-list a').forEach(l => l.classList.remove('active'));
     const active = pdfList.querySelector(`a[data-src="${CSS.escape(src)}"]`);
     if (active) active.classList.add('active');
 
     titleEl.textContent = title;
-    frame.src = src + '#pagemode=none';
+    frame.src = getViewerSrc(src);
     frame.style.display = 'block';
     placeholder.style.display = 'none';
 
-    downloadBtn.href = src;
+    downloadBtn.href = toAbsoluteUrl(src);
     downloadBtn.setAttribute('download', src);
     downloadBtn.style.display = 'inline-flex';
 
@@ -325,7 +339,11 @@
     })
     .catch(() => {
       const loadingEl = document.getElementById('pdf-loading');
-      if (loadingEl) loadingEl.textContent = 'Could not load document list.';
+      if (loadingEl) {
+        loadingEl.textContent = isTeslaBrowser
+          ? 'Could not load document list. Tesla browser may be blocking GitHub API.'
+          : 'Could not load document list.';
+      }
     });
 
   homeBtn.addEventListener('click', function () {
